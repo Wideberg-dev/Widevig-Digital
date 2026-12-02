@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { DesignStyle, StyleId, SubPage } from "../types";
 import { DESIGN_STYLES, SIGNATURE_STYLE } from "../data/mockData";
 
@@ -14,6 +14,29 @@ interface DesignStyleContextType {
 
 const DesignStyleContext = createContext<DesignStyleContextType | undefined>(undefined);
 
+// Each page has its own address, so links like widevigdigital.no/sjekk work and the back button behaves
+const PAGE_PATHS: Record<SubPage, string> = {
+  home: "/",
+  about: "/om-oss",
+  contact: "/kontakt",
+  "design-showcase": "/design",
+  check: "/sjekk",
+};
+
+const pageFromPath = (pathname: string): SubPage => {
+  const clean = pathname.replace(/\/+$/, "").toLowerCase() || "/";
+  const match = (Object.keys(PAGE_PATHS) as SubPage[]).find((page) => PAGE_PATHS[page] === clean);
+  return match ?? "home";
+};
+
+const PAGE_TITLES: Record<SubPage, string> = {
+  home: "Widevig Digital | Nettsider og IT for bedrifter, fra Lakselv",
+  about: "Om oss | Widevig Digital",
+  contact: "Kontakt | Widevig Digital",
+  "design-showcase": "Design Showcase | Widevig Digital",
+  check: "Gratis nettside-sjekk | Widevig Digital",
+};
+
 const loadShowcaseStyle = (): DesignStyle => {
   try {
     const saved = localStorage.getItem("ev_active_style");
@@ -25,7 +48,9 @@ const loadShowcaseStyle = (): DesignStyle => {
 
 export const DesignStyleProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [showcaseStyle, setShowcaseStyle] = useState<DesignStyle>(loadShowcaseStyle);
-  const [currentSubPage, setCurrentSubPage] = useState<SubPage>("home");
+  const [currentSubPage, setCurrentSubPage] = useState<SubPage>(() =>
+    typeof window === "undefined" ? "home" : pageFromPath(window.location.pathname)
+  );
   const [quoteModalOpen, setQuoteModalOpen] = useState<boolean>(false);
 
   // The switchable styles only apply inside the Design Showcase; every other page uses the brand style
@@ -43,7 +68,20 @@ export const DesignStyleProvider: React.FC<{ children: ReactNode }> = ({ childre
     }
   };
 
+  useEffect(() => {
+    const onPopState = () => setCurrentSubPage(pageFromPath(window.location.pathname));
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  useEffect(() => {
+    document.title = PAGE_TITLES[currentSubPage];
+  }, [currentSubPage]);
+
   const handleSetSubPage = (page: SubPage) => {
+    if (window.location.pathname !== PAGE_PATHS[page]) {
+      window.history.pushState(null, "", PAGE_PATHS[page]);
+    }
     setCurrentSubPage(page);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };

@@ -8,6 +8,7 @@ const NAV_ITEMS: { id: SubPage; label: string }[] = [
   { id: "home", label: "Hjem" },
   { id: "about", label: "Om oss" },
   { id: "design-showcase", label: "Design Showcase" },
+  { id: "check", label: "Gratis sjekk" },
   { id: "contact", label: "Kontakt" },
 ];
 

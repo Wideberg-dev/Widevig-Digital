@@ -1,3 +1,4 @@
+import { COMPANY } from "../../config";
 import React, { useState } from "react";
 import { useDesignStyle } from "../../context/DesignStyleContext";
 import { TEAM_MEMBERS } from "../../data/mockData";
@@ -33,7 +34,7 @@ export const AboutView: React.FC = () => {
       {/* Header */}
       <div className="text-center max-w-3xl mx-auto space-y-4">
         <span className="px-3.5 py-1.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-bold uppercase tracking-wider">
-          Om Widevig Digital & Widevig AS
+          Om Widevig Digital AS
         </span>
         <h1 className={`text-3xl sm:text-5xl font-extrabold tracking-tight ${activeStyle.textPrimary}`}>
           Menneskene Bak Widevig Digital
@@ -155,6 +156,7 @@ export const AboutView: React.FC = () => {
                     <Mail className="w-3.5 h-3.5" />
                     <span>{member.email}</span>
                   </a>
+                  {member.linkedin && (
                   <a 
                     href={member.linkedin} 
                     target="_blank" 
@@ -164,6 +166,7 @@ export const AboutView: React.FC = () => {
                   >
                     <Linkedin className="w-4 h-4" />
                   </a>
+                  )}
                 </div>
 
               </div>
@@ -227,18 +230,18 @@ export const AboutView: React.FC = () => {
         <div className="space-y-4">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold uppercase">
             <Globe className="w-3.5 h-3.5" />
-            <span>100% Digital Modell</span>
+            <span>Lokal og digital</span>
           </div>
           <h2 className={`text-2xl font-bold ${activeStyle.textPrimary}`}>
-            Vi Opererer Heldighitalt
+            Lokalt i {COMPANY.place}, digitalt i hele Norge
           </h2>
           <p className={`text-xs ${activeStyle.textSecondary} leading-relaxed`}>
-            Widevig AS har ingen fysiske kontorer. Vi jobber 100% digitalt og betjener kunder i hele Norge gjennom effektive videomøter, moderne samhandlingsverktøy og kontinuerlig digital oppfølging.
+            Widevig Digital AS holder til i {COMPANY.place} i {COMPANY.municipality}. Vi møter gjerne bedrifter i nærområdet ansikt til ansikt, og jobber digitalt med kunder i resten av Norge gjennom videomøter og delte verktøy.
           </p>
           <div className={`text-xs ${activeStyle.textSecondary} space-y-1.5 pt-2 font-mono`}>
             <p className="flex items-center gap-2"><Video className="w-4 h-4 text-indigo-500 shrink-0" /> Teams, Google Meet & Zoom for sømløse møter</p>
             <p className="flex items-center gap-2"><Laptop className="w-4 h-4 text-indigo-500 shrink-0" /> Skytjenester, Figma & GitHub for sanntids samhandling</p>
-            <p className="pt-1">📧 <a href="mailto:axel@widevig.no" className="hover:underline text-indigo-600 dark:text-indigo-400">axel@widevig.no</a></p>
+            <p className="pt-1">📧 <a href={`mailto:${COMPANY.email}`} className="hover:underline text-indigo-600 dark:text-indigo-400">{COMPANY.email}</a></p>
           </div>
 
           <button
@@ -254,7 +257,7 @@ export const AboutView: React.FC = () => {
           <div className="flex justify-between items-center z-10">
             <span className="text-xs font-bold font-mono px-3 py-1 rounded bg-black/60 backdrop-blur-md flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              Digital Workspace • Hele Norge
+              {COMPANY.place} • Hele Norge
             </span>
             <span className="text-xs font-mono text-indigo-300 bg-indigo-500/20 px-2.5 py-1 rounded-full border border-indigo-400/30">
               Online
@@ -262,7 +265,8 @@ export const AboutView: React.FC = () => {
           </div>
 
           <div className="space-y-1.5 z-10">
-            <p className="text-lg font-bold text-indigo-200">Widevig Digital (Widevig AS)</p>
+            <p className="text-lg font-bold text-indigo-200">{COMPANY.name}</p>
+            <p className="text-xs text-slate-400">Org.nr. {COMPANY.orgNr} · Datterselskap av {COMPANY.parent}</p>
             <p className="text-xs text-slate-300">Rask respons, fleksible prosesser & null reisetid for deg som kunde</p>
           </div>
 

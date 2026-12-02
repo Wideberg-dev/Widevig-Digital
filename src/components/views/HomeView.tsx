@@ -1,3 +1,4 @@
+import { COMPANY } from "../../config";
 import React, { useRef, useState } from "react";
 import {
   AnimatePresence,
@@ -88,7 +89,11 @@ export const HomeView: React.FC = () => {
 
   return (
     <div id="home-view" className="relative">
-      <Hero onQuote={openQuote} onShowcase={() => setCurrentSubPage("design-showcase")} />
+      <Hero
+        onQuote={openQuote}
+        onShowcase={() => setCurrentSubPage("design-showcase")}
+        onCheck={() => setCurrentSubPage("check")}
+      />
 
       {/* Technology ticker */}
       <section className="relative border-y border-white/5 bg-white/[0.015] py-7" aria-label="Teknologier vi bruker">
@@ -121,7 +126,11 @@ export const HomeView: React.FC = () => {
 /* Hero                                                               */
 /* ------------------------------------------------------------------ */
 
-const Hero: React.FC<{ onQuote: () => void; onShowcase: () => void }> = ({ onQuote, onShowcase }) => {
+const Hero: React.FC<{ onQuote: () => void; onShowcase: () => void; onCheck: () => void }> = ({
+  onQuote,
+  onShowcase,
+  onCheck,
+}) => {
   const mx = useMotionValue(-1000);
   const my = useMotionValue(-1000);
   const spotlight = useMotionTemplate`radial-gradient(600px circle at ${mx}px ${my}px, rgba(167,139,250,0.12), transparent 70%)`;
@@ -154,7 +163,7 @@ const Hero: React.FC<{ onQuote: () => void; onShowcase: () => void }> = ({ onQuo
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           >
             <button
-              onClick={onQuote}
+              onClick={onCheck}
               className="group inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] py-1.5 pl-2 pr-4 text-xs font-medium text-zinc-300 backdrop-blur-md transition-colors hover:border-white/25"
             >
               <span className="flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
@@ -162,9 +171,9 @@ const Hero: React.FC<{ onQuote: () => void; onShowcase: () => void }> = ({ onQuo
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
                 </span>
-                Ledig
+                Gratis
               </span>
-              Tar inn nye prosjekter nå
+              Nettside-sjekk for din bedrift
               <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
             </button>
           </motion.div>
@@ -891,8 +900,8 @@ const FinalCta: React.FC<{ onQuote: () => void; onContact: () => void }> = ({ on
         </div>
         <p className="mt-8 text-xs text-zinc-500">
           Eller send en e-post direkte til{" "}
-          <a href="mailto:axel@widevig.no" className="text-zinc-300 underline-offset-4 hover:underline">
-            axel@widevig.no
+          <a href={`mailto:${COMPANY.email}`} className="text-zinc-300 underline-offset-4 hover:underline">
+            {COMPANY.email}
           </a>
         </p>
       </div>

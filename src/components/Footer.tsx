@@ -3,11 +3,13 @@ import { motion } from "motion/react";
 import { useDesignStyle } from "../context/DesignStyleContext";
 import { ArrowUpRight, Shield, Award, HeartHandshake } from "lucide-react";
 import { SubPage } from "../types";
+import { COMPANY } from "../config";
 
 const NAV_LINKS: { id: SubPage; label: string }[] = [
   { id: "home", label: "Hjem" },
   { id: "about", label: "Om oss" },
   { id: "design-showcase", label: "Design Showcase" },
+  { id: "check", label: "Gratis sjekk" },
   { id: "contact", label: "Kontakt" },
 ];
 
@@ -25,18 +27,18 @@ export const Footer: React.FC = () => {
               Har du et prosjekt i tankene?
             </h3>
             <a
-              href="mailto:axel@widevig.no"
+              href={`mailto:${COMPANY.email}`}
               className={`group inline-flex items-center gap-2 font-display text-xl font-semibold ${activeStyle.textPrimary}`}
             >
               <span className="relative">
-                axel@widevig.no
+                {COMPANY.email}
                 <span className="absolute -bottom-1 left-0 h-px w-full bg-current opacity-30 transition-opacity duration-500 group-hover:opacity-100" />
               </span>
               <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
             </a>
             <p className={`max-w-sm text-sm leading-relaxed ${activeStyle.textSecondary}`}>
-              Widevig Digital er et digitalt byrå under <strong>Widevig AS</strong>. Vi leverer webdesign,
-              utvikling og IT-rådgivning til bedrifter i hele Norge.
+              {COMPANY.shortName} er et IT-selskap fra {COMPANY.place}. Vi lager nettsider, utvikler løsninger og
+              gir IT-råd til bedrifter i nærområdet og i resten av Norge.
             </p>
           </div>
 
@@ -70,7 +72,7 @@ export const Footer: React.FC = () => {
                 </span>
                 Åpen for nye oppdrag
               </p>
-              <p>100 % digitalt · Hele Norge</p>
+              <p>Basert i {COMPANY.place} · Kunder i hele Norge</p>
               <p>Svar innen 24 timer</p>
             </div>
           </div>
@@ -112,8 +114,12 @@ export const Footer: React.FC = () => {
 
         {/* Copyright */}
         <div className={`mt-6 flex flex-col items-center justify-between gap-4 text-xs sm:flex-row ${activeStyle.textSecondary}`}>
-          <p>© {new Date().getFullYear()} Widevig AS. Alle rettigheter reservert.</p>
-          <p>En del av Widevig AS</p>
+          <p>
+            © {new Date().getFullYear()} {COMPANY.name} · Org.nr. {COMPANY.orgNr}
+          </p>
+          <p>
+            {COMPANY.place}, {COMPANY.municipality} · Et datterselskap av {COMPANY.parent}
+          </p>
         </div>
       </div>
     </footer>

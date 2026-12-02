@@ -4,8 +4,9 @@ import { AlertTriangle, ArrowRight, Check, Copy, Globe, Mail, RotateCcw } from "
 import { DESIGN_STYLES, SERVICES } from "../data/mockData";
 import { SERVICE_ICONS } from "../data/serviceIcons";
 import { StyleId } from "../types";
+import { COMPANY } from "../config";
 
-const RECIPIENT = "axel@widevig.no";
+const RECIPIENT = COMPANY.email;
 
 const BUDGETS = ["3.5k - 10k NOK", "10k - 25k NOK", "25k - 50k NOK", "50k+ NOK", "Vet ikke ennå"];
 
@@ -37,7 +38,7 @@ const StepLabel: React.FC<{ step: number; children: React.ReactNode; hint?: stri
 
 /**
  * Project inquiry form shared by the Contact page and the quote dialog, so both look and behave the same.
- * Submits to /api/quote, then lets the visitor send the prepared e-mail themselves.
+ * Submits to /api/quote. If the server could not e-mail it on, the visitor sends the prepared e-mail themselves.
  */
 export const InquiryForm: React.FC<{ source: "ContactView" | "QuoteModal"; onDone?: () => void }> = ({
   source,
@@ -57,6 +58,8 @@ export const InquiryForm: React.FC<{ source: "ContactView" | "QuoteModal"; onDon
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
   const [mailtoClicked, setMailtoClicked] = useState(false);
+  const [delivered, setDelivered] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
 
   const toggleService = (id: string) => {
     setSelectedServices((prev) =>
@@ -71,7 +74,7 @@ export const InquiryForm: React.FC<{ source: "ContactView" | "QuoteModal"; onDon
 
   const emailBody = `Hei Axel,
 
-Her er en ny henvendelse fra widevig.no:
+Her er en ny henvendelse fra ${COMPANY.domain}:
 
 • Navn: ${name || "Ikke oppgitt"}
 • Bedrift: ${company || "Ikke oppgitt"}
@@ -85,7 +88,7 @@ Om prosjektet:
 ${message || "Ingen beskrivelse oppgitt."}
 
 -------------------------------------------
-Sendt fra skjemaet på widevig.no`;
+Sendt fra skjemaet på ${COMPANY.domain}`;
 
   const mailtoUrl = `mailto:${RECIPIENT}?subject=${encodeURIComponent(
     `Henvendelse Widevig Digital: ${company || name || "Ny kunde"}`
@@ -94,8 +97,9 @@ Sendt fra skjemaet på widevig.no`;
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setDelivered(false);
     try {
-      await fetch("/api/quote", {
+      const res = await fetch("/api/quote", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -109,8 +113,11 @@ Sendt fra skjemaet på widevig.no`;
           preferredStyle: style || "ingen",
           description: message,
           source,
+          companyWebsiteConfirm: honeypot,
         }),
       });
+      const data = await res.json().catch(() => null);
+      setDelivered(Boolean(res.ok && data?.delivered));
     } catch (err) {
       console.error("Inquiry submit error:", err);
     } finally {
@@ -158,12 +165,23 @@ Sendt fra skjemaet på widevig.no`;
             >
               <Check className="h-8 w-8" strokeWidth={3} />
             </motion.div>
-            <h3 className="font-display text-2xl font-bold text-white sm:text-3xl">Nesten ferdig, {name || "takk"}!</h3>
+            <h3 className="font-display text-2xl font-bold text-white sm:text-3xl">
+              {delivered ? `Takk, ${name || "vi har fått den"}!` : `Nesten ferdig, ${name || "takk"}!`}
+            </h3>
             <p className="mx-auto max-w-md text-sm leading-relaxed text-zinc-400">
-              Henvendelsen er klar. Send den til <strong className="text-white">{RECIPIENT}</strong> med en av
-              metodene under, så hører du fra oss innen 24 timer.
+              {delivered ? (
+                <>Henvendelsen er sendt. Du hører fra oss på <strong className="text-white">{email}</strong> innen 24 timer.</>
+              ) : (
+                <>
+                  Henvendelsen er klar. Send den til <strong className="text-white">{RECIPIENT}</strong> med en av
+                  metodene under, så hører du fra oss innen 24 timer.
+                </>
+              )}
             </p>
           </div>
+
+          {!delivered && (
+          <>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <button
@@ -214,6 +232,8 @@ Sendt fra skjemaet på widevig.no`;
               {emailBody}
             </pre>
           </div>
+          </>
+          )}
 
           <div className="flex flex-wrap items-center justify-center gap-3">
             <button
@@ -359,6 +379,12 @@ Sendt fra skjemaet på widevig.no`;
             </div>
           </fieldset>
 
+          {/* Hidden from people; bots that fill it in are ignored by the server */}
+          <div className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden>
+            <label htmlFor={`${uid}-confirm`}>La dette feltet stå tomt</label>
+            <input id={`${uid}-confirm`} tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+          </div>
+
           {/* 4. Project */}
           <fieldset>
             <legend className="mb-4 w-full">
@@ -403,7 +429,7 @@ Sendt fra skjemaet på widevig.no`;
               className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-white px-6 py-4 text-sm font-semibold text-zinc-950 shadow-[0_10px_40px_-10px_rgba(167,139,250,0.8)] transition hover:shadow-[0_10px_50px_-6px_rgba(167,139,250,0.95)] active:scale-[0.99] disabled:opacity-60"
             >
               <span className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-violet-200/70 to-transparent animate-shine" />
-              <span className="relative">{isSubmitting ? "Klargjør …" : "Send henvendelse"}</span>
+              <span className="relative">{isSubmitting ? "Sender …" : "Send henvendelse"}</span>
               <ArrowRight className="relative h-4 w-4 transition-transform group-hover:translate-x-1" />
             </button>
             <p className="text-center text-[11px] text-zinc-500">

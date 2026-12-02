@@ -8,6 +8,7 @@ import { HomeView } from "./components/views/HomeView";
 import { DesignStudioView } from "./components/views/DesignStudioView";
 import { AboutView } from "./components/views/AboutView";
 import { ContactView } from "./components/views/ContactView";
+import { CheckView } from "./components/views/CheckView";
 
 const ScrollProgress: React.FC = () => {
   const { scrollYProgress } = useScroll();
@@ -35,6 +36,8 @@ const MainContent: React.FC = () => {
         return <ContactView />;
       case "design-showcase":
         return <DesignStudioView />;
+      case "check":
+        return <CheckView />;
       default:
         return <HomeView />;
     }

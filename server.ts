@@ -10,7 +10,9 @@ const app = express();
 // Hosting platforms (Cloud Run, Render, Railway …) provide the port through PORT
 const PORT = Number(process.env.PORT) || 3000;
 
-app.use(express.json());
+// Behind the host's proxy, so req.ip is the visitor's address
+app.set("trust proxy", 1);
+app.use(express.json({ limit: "50kb" }));
 
 // Initialize Gemini Client
 const getGeminiClient = () => {
@@ -28,31 +30,110 @@ const getGeminiClient = () => {
   });
 };
 
-// API Endpoint for Quote Submissions
-app.post("/api/quote", (req, res) => {
+// Where enquiries are delivered. Override with CONTACT_EMAIL on the host.
+const CONTACT_EMAIL = process.env.CONTACT_EMAIL || "axel@widevig.no";
+// Sender address for the notification e-mail. Must be on a domain verified in Resend.
+const MAIL_FROM = process.env.MAIL_FROM || "Widevig Digital <skjema@widevigdigital.no>";
+
+// Simple in-memory rate limit, so the form and the AI endpoint can't be spammed from one address
+const hits = new Map<string, number[]>();
+const rateLimited = (key: string, limit: number, windowMs: number) => {
+  const now = Date.now();
+  const recent = (hits.get(key) || []).filter((t) => now - t < windowMs);
+  recent.push(now);
+  hits.set(key, recent);
+  if (hits.size > 5000) hits.clear();
+  return recent.length > limit;
+};
+const clientIp = (req: express.Request) => req.ip || req.socket.remoteAddress || "ukjent";
+
+const clean = (value: unknown, max = 2000) =>
+  typeof value === "string" ? value.trim().slice(0, max) : "";
+
+const SOURCE_LABELS: Record<string, string> = {
+  "nettside-sjekk": "Gratis nettside-sjekk",
+};
+
+/** Sends the enquiry through Resend. Returns false when no API key is configured or sending fails. */
+async function deliverEnquiry(subject: string, text: string, replyTo: string) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return false;
   try {
-    const { companyName, contactName, email, phone, selectedServices, budgetRange, preferredStyle, description, source } = req.body;
-    const recipient = "axel@widevig.no";
-
-    console.log(`========================================`);
-    console.log(`[QUOTE / TILBUDSFORESPØRSEL MOTTATT]`);
-    console.log(`Sendes til: ${recipient}`);
-    console.log(`Fra: ${contactName || "Ukjent"} (${email || "Ingen e-post"})`);
-    console.log(`Bedrift: ${companyName || "Ikke oppgitt"}`);
-    console.log(`Telefon: ${phone || "Ikke oppgitt"}`);
-    console.log(`Tjenester:`, selectedServices);
-    console.log(`Budsjett:`, budgetRange);
-    console.log(`Stil:`, preferredStyle);
-    console.log(`Beskrivelse:`, description);
-    console.log(`Kilde: ${source || "Tilbudsskjema"}`);
-    console.log(`Tidspunkt: ${new Date().toISOString()}`);
-    console.log(`========================================`);
-
-    res.json({
-      success: true,
-      recipient,
-      message: `Takk! Forespørselen din er registrert og sendt til ${recipient}.`,
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: MAIL_FROM,
+        to: [CONTACT_EMAIL],
+        reply_to: replyTo || undefined,
+        subject,
+        text,
+      }),
     });
+    if (!res.ok) {
+      console.error("Resend error:", res.status, await res.text());
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error("Resend request failed:", error);
+    return false;
+  }
+}
+
+// API Endpoint for Quote Submissions and the free website check
+app.post("/api/quote", async (req, res) => {
+  try {
+    if (rateLimited(`quote:${clientIp(req)}`, 5, 60 * 60 * 1000)) {
+      return res.status(429).json({ success: false, error: "For mange forespørsler. Prøv igjen senere." });
+    }
+    // Honeypot field that people never see; bots fill it in
+    if (clean(req.body?.companyWebsiteConfirm)) {
+      return res.json({ success: true, delivered: true });
+    }
+
+    const contactName = clean(req.body?.contactName, 120);
+    const email = clean(req.body?.email, 200);
+    const companyName = clean(req.body?.companyName, 160);
+    const phone = clean(req.body?.phone, 40);
+    const website = clean(req.body?.website, 300);
+    const description = clean(req.body?.description, 4000);
+    const budgetRange = clean(req.body?.budgetRange, 80);
+    const preferredStyle = clean(req.body?.preferredStyle, 80);
+    const source = clean(req.body?.source, 40) || "tilbudsskjema";
+    const services = Array.isArray(req.body?.selectedServices)
+      ? req.body.selectedServices.map((s: unknown) => clean(s, 80)).filter(Boolean).slice(0, 10)
+      : [];
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ success: false, error: "Skriv inn en gyldig e-postadresse." });
+    }
+
+    const kind = SOURCE_LABELS[source] || "Tilbudsforespørsel";
+    const subject = `${kind}: ${companyName || contactName || email}`;
+    const lines = [
+      `Ny henvendelse fra ${process.env.APP_URL || "widevigdigital.no"} (${kind})`,
+      "",
+      `Navn: ${contactName || "Ikke oppgitt"}`,
+      `Bedrift: ${companyName || "Ikke oppgitt"}`,
+      `E-post: ${email}`,
+      `Telefon: ${phone || "Ikke oppgitt"}`,
+      website ? `Nettside: ${website}` : "",
+      services.length ? `Tjenester: ${services.join(", ")}` : "",
+      budgetRange ? `Budsjett: ${budgetRange}` : "",
+      preferredStyle ? `Ønsket stil: ${preferredStyle}` : "",
+      "",
+      "Melding:",
+      description || "Ingen beskrivelse oppgitt.",
+      "",
+      `Mottatt: ${new Date().toLocaleString("nb-NO", { timeZone: "Europe/Oslo" })}`,
+    ].filter((line, i, all) => line !== "" || all[i - 1] !== "");
+    const text = lines.join("\n");
+
+    console.log(`[HENVENDELSE] ${subject}\n${text}`);
+    const delivered = await deliverEnquiry(subject, text, email);
+
+    res.json({ success: true, delivered, recipient: CONTACT_EMAIL });
   } catch (error) {
     console.error("Error processing quote submission:", error);
     res.status(500).json({
@@ -65,6 +146,9 @@ app.post("/api/quote", (req, res) => {
 // API Endpoint for AI Strategy Advisor
 app.post("/api/ai-advisor", async (req, res) => {
   try {
+    if (rateLimited(`ai:${clientIp(req)}`, 10, 60 * 60 * 1000)) {
+      return res.status(429).json({ success: false, error: "For mange forespørsler. Prøv igjen senere." });
+    }
     const { companyName, industry, currentChallenges, primaryGoal, selectedStyleName } = req.body;
 
     const ai = getGeminiClient();

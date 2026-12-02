@@ -2,7 +2,8 @@ export type SubPage =
   | "home"
   | "about"
   | "contact"
-  | "design-showcase";
+  | "design-showcase"
+  | "check";
 
 export type StyleId = 
   | "widevig-signature"
@@ -72,7 +73,7 @@ export interface TeamMember {
   bio: string;
   imageUrl: string;
   specialties: string[];
-  linkedin: string;
+  linkedin?: string;
   email: string;
 }
 
