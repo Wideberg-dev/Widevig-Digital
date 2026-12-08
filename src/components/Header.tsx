@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useDesignStyle } from "../context/DesignStyleContext";
+import { WidevigSymbol } from "./ui/WidevigSymbol";
 import { SubPage } from "../types";
 import { Menu, X, ArrowRight } from "lucide-react";
 
@@ -50,17 +51,12 @@ export const Header: React.FC = () => {
           id="header-logo"
           aria-label="Widevig Digital – til forsiden"
         >
-          <span
-            className={`relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl ${
-              isSignature
-                ? "bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 text-white"
-                : activeStyle.accentBg
-            } shadow-lg transition-transform duration-500 group-hover:rotate-[8deg] group-hover:scale-110`}
-          >
-            <svg className="relative z-10 h-4.5 w-4.5 fill-current" viewBox="0 0 24 24" aria-hidden>
-              <path d="M2 4h3.5l3.5 11 3.5-11h3l3.5 11 3.5-11H22l-5 16h-3.5L10 9l-3.5 11H3L2 4z" />
-            </svg>
-          </span>
+          <WidevigSymbol
+            variant={isSignature ? "gold" : "solid"}
+            className={`h-[18px] w-auto shrink-0 transition-transform duration-500 ease-out group-hover:scale-110 ${
+              isSignature ? "drop-shadow-[0_2px_10px_rgba(212,154,53,0.35)]" : activeStyle.textPrimary
+            }`}
+          />
           <span className="flex items-baseline gap-1.5 whitespace-nowrap">
             <span className={`font-display text-lg font-bold tracking-tight ${activeStyle.textPrimary}`}>Widevig</span>
             <span className={`text-[11px] font-semibold uppercase tracking-[0.2em] ${activeStyle.textSecondary}`}>
