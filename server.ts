@@ -31,7 +31,7 @@ const getGeminiClient = () => {
 };
 
 // Where enquiries are delivered. Override with CONTACT_EMAIL on the host.
-const CONTACT_EMAIL = process.env.CONTACT_EMAIL || "axel@widevig.no";
+const CONTACT_EMAIL = process.env.CONTACT_EMAIL || "axel@widevig.com";
 // Sender address for the notification e-mail. Must be on a domain verified in Resend.
 const MAIL_FROM = process.env.MAIL_FROM || "Widevig Digital <skjema@widevigdigital.no>";
 

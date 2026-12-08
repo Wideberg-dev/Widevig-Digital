@@ -7,7 +7,7 @@ export const COMPANY = {
   orgNr: "938 744 467",
   parent: "Widevig AS",
   /** Address that receives every enquiry from the site */
-  email: "axel@widevig.no",
+  email: "axel@widevig.com",
   place: "Lakselv",
   municipality: "Porsanger",
   domain: "widevigdigital.no",
