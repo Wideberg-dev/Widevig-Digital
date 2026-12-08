@@ -1,3 +1,4 @@
+import { COMPANY } from "../config";
 import { DesignStyle, Service, TeamMember } from "../types";
 
 /** Widevig's own brand style, used on every page outside the Design Showcase */
@@ -475,8 +476,9 @@ export const TEAM_MEMBERS: TeamMember[] = [
     bio: "3-årig bachelor i telematikk fra Cyberingeniørskolen med 2 års bred erfaring innen IKT, IT-sikkerhet og skyteknologi. Har dyp teknisk og praktisk koderfaring fra utvikling av skreddersydde web- og AI-løsninger.",
     imageUrl: "/team/axel.jpg",
     specialties: ["Bachelor Telematikk", "Cyberingeniør", "Webutvikling", "IKT-Sikkerhet", "Skyteknologi"],
-    linkedin: "https://linkedin.com",
-    email: "axel@widevig.no",
+    // Add the LinkedIn profile URL here to show the icon
+    linkedin: "",
+    email: COMPANY.email,
   },
   {
     id: "maren",
@@ -485,7 +487,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     bio: "3-årig bachelor i telematikk fra Cyberingeniørskolen og tar nå Master i Informasjonssikkerhet ved NTNU. Kombinerer sin ingeniør- og cybersikkerhetsbakgrunn med 2 års IKT-erfaring og ansvar for økonomi, administrasjon, rammebetingelser og prosjektplanlegging.",
     imageUrl: "/team/maren.jpg",
     specialties: ["Bachelor Telematikk", "Master InfoSec NTNU", "Cyberingeniør", "IT-Sikkerhet", "Økonomi & Admin"],
-    linkedin: "https://linkedin.com",
-    email: "axel@widevig.no",
+    // Add the LinkedIn profile URL here to show the icon
+    linkedin: "",
+    email: COMPANY.email,
   },
 ];

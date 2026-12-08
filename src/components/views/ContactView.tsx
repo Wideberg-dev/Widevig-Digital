@@ -3,8 +3,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { Check, Clock, Copy, Globe, Mail, Plus } from "lucide-react";
 import { InquiryForm } from "../InquiryForm";
 import { Eyebrow, Reveal, WordsReveal } from "../ui/Motion";
+import { COMPANY } from "../../config";
 
-const EMAIL = "axel@widevig.no";
+const EMAIL = COMPANY.email;
 
 const FAQS = [
   {
@@ -107,7 +108,7 @@ export const ContactView: React.FC = () => {
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-400/10 text-cyan-300">
                   <Globe className="h-4 w-4" />
                 </span>
-                100 % digitalt, hele Norge
+                Basert i {COMPANY.place}, jobber digitalt med hele Norge
               </div>
             </div>
           </Reveal>
