@@ -38,7 +38,19 @@ fordi kontaktskjemaet og nettside-sjekken sender e-post fra serveren.
 Uten `RESEND_API_KEY` sender ikke skjemaene. Besøkende får da en feilmelding med
 e-postadressen din, så sjekk at nøkkelen er satt før lansering.
 
-## 4. Etter lansering
+## 4. Automatisk nettside-sjekk (PageSpeed Insights)
+
+Når noen bestiller gratis sjekk på /sjekk, kjører serveren Google Lighthouse (samme som i Chrome
+DevTools) og egne sjekker av sikkerhet og oppsett. Rapporten sendes til `CONTACT_EMAIL`, ikke til
+kunden. Svar på e-posten, slett den gule boksen, skriv et par personlige setninger og send.
+
+1. Gå til https://console.cloud.google.com og lag et prosjekt (f.eks. «widevig-digital»).
+2. **APIs & Services → Library**, søk etter **PageSpeed Insights API** og trykk **Enable**.
+3. **APIs & Services → Credentials → Create credentials → API key**.
+4. Trykk på nøkkelen, velg **Restrict key → PageSpeed Insights API**, og lagre.
+5. Legg den inn som `PAGESPEED_API_KEY` i Render. Det er gratis (25 000 sjekker per dag).
+
+## 5. Etter lansering
 
 - Legg siden inn i Google Search Console og send inn `https://widevigdigital.no/sitemap.xml`.
 - Lag en Google-bedriftsprofil for Widevig Digital AS i Lakselv.
