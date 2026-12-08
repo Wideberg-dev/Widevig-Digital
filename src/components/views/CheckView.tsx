@@ -1,6 +1,6 @@
 import React, { useId, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Check, Gauge, Lock, Mail, MapPin, Search, Smartphone, Accessibility } from "lucide-react";
+import { ArrowRight, Check, Gauge, Lock, MapPin, Search, Smartphone, Accessibility } from "lucide-react";
 import { Eyebrow, Reveal, WordsReveal } from "../ui/Motion";
 import { COMPANY } from "../../config";
 
@@ -49,22 +49,8 @@ const CheckForm: React.FC = () => {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [honeypot, setHoneypot] = useState("");
-  const [state, setState] = useState<"idle" | "sending" | "sent" | "manual">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
-
-  const body = `Hei!
-
-Jeg vil gjerne ha en gratis nettside-sjekk.
-
-Navn: ${name}
-Bedrift: ${company || "Ikke oppgitt"}
-Nettside: ${website}
-E-post: ${email}
-
-${message}`;
-  const mailtoUrl = `mailto:${COMPANY.email}?subject=${encodeURIComponent(
-    `Gratis nettside-sjekk: ${company || website}`
-  )}&body=${encodeURIComponent(body)}`;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,20 +71,21 @@ ${message}`;
         }),
       });
       const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        setError(data?.error || "Noe gikk galt. Prøv igjen, eller send oss en e-post.");
-        setState("idle");
+      if (res.ok && data?.success) {
+        setState("sent");
         return;
       }
-      setState(data?.delivered ? "sent" : "manual");
+      setError(data?.error || `Noe gikk galt. Prøv igjen, eller send en e-post til ${COMPANY.email}.`);
+      setState("idle");
     } catch {
-      setState("manual");
+      setError(`Fikk ikke kontakt med serveren. Prøv igjen, eller send en e-post til ${COMPANY.email}.`);
+      setState("idle");
     }
   };
 
   return (
     <AnimatePresence mode="wait" initial={false}>
-      {state === "sent" || state === "manual" ? (
+      {state === "sent" ? (
         <motion.div
           key="done"
           initial={{ opacity: 0, y: 16 }}
@@ -109,28 +96,10 @@ ${message}`;
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 text-white">
             <Check className="h-8 w-8" strokeWidth={3} />
           </div>
-          {state === "sent" ? (
-            <>
-              <h3 className="font-display text-2xl font-bold text-white">Takk, {name || "vi har fått den"}!</h3>
-              <p className="mx-auto max-w-md text-sm leading-relaxed text-zinc-400">
-                Vi ser på nettsiden din og sender rapporten til <strong className="text-white">{email}</strong>.
-              </p>
-            </>
-          ) : (
-            <>
-              <h3 className="font-display text-2xl font-bold text-white">Ett steg igjen</h3>
-              <p className="mx-auto max-w-md text-sm leading-relaxed text-zinc-400">
-                Trykk på knappen for å sende forespørselen fra e-posten din, eller skriv til{" "}
-                <strong className="select-all text-white">{COMPANY.email}</strong>.
-              </p>
-              <a
-                href={mailtoUrl}
-                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-zinc-950"
-              >
-                <Mail className="h-4 w-4" /> Send e-posten
-              </a>
-            </>
-          )}
+          <h3 className="font-display text-2xl font-bold text-white">Takk, {name || "vi har fått den"}!</h3>
+          <p className="mx-auto max-w-md text-sm leading-relaxed text-zinc-400">
+            Vi ser på nettsiden din og sender rapporten til <strong className="text-white">{email}</strong>.
+          </p>
         </motion.div>
       ) : (
         <motion.form

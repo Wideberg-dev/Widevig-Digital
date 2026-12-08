@@ -35,8 +35,8 @@ fordi kontaktskjemaet og nettside-sjekken sender e-post fra serveren.
 3. **API Keys → Create**, og lim nøkkelen inn som `RESEND_API_KEY` i Render.
 4. Test: send inn skjemaet på /sjekk og se at e-posten kommer fram.
 
-Uten `RESEND_API_KEY` virker skjemaene fortsatt, men da må besøkende sende e-posten selv
-fra sitt eget e-postprogram.
+Uten `RESEND_API_KEY` sender ikke skjemaene. Besøkende får da en feilmelding med
+e-postadressen din, så sjekk at nøkkelen er satt før lansering.
 
 ## 4. Etter lansering
 

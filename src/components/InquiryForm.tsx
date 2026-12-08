@@ -1,6 +1,6 @@
 import React, { useId, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { AlertTriangle, ArrowRight, Check, Copy, Globe, Mail, RotateCcw } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, Globe } from "lucide-react";
 import { DESIGN_STYLES, SERVICES } from "../data/mockData";
 import { SERVICE_ICONS } from "../data/serviceIcons";
 import { StyleId } from "../types";
@@ -38,7 +38,7 @@ const StepLabel: React.FC<{ step: number; children: React.ReactNode; hint?: stri
 
 /**
  * Project inquiry form shared by the Contact page and the quote dialog, so both look and behave the same.
- * Submits to /api/quote. If the server could not e-mail it on, the visitor sends the prepared e-mail themselves.
+ * Submits to /api/quote, which e-mails the enquiry through Resend. Errors are shown in the form so the visitor can retry.
  */
 export const InquiryForm: React.FC<{ source: "ContactView" | "QuoteModal"; onDone?: () => void }> = ({
   source,
@@ -55,10 +55,7 @@ export const InquiryForm: React.FC<{ source: "ContactView" | "QuoteModal"; onDon
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [copyFailed, setCopyFailed] = useState(false);
-  const [mailtoClicked, setMailtoClicked] = useState(false);
-  const [delivered, setDelivered] = useState(false);
+  const [error, setError] = useState("");
   const [honeypot, setHoneypot] = useState("");
 
   const toggleService = (id: string) => {
@@ -67,81 +64,41 @@ export const InquiryForm: React.FC<{ source: "ContactView" | "QuoteModal"; onDon
     );
   };
 
-  const serviceNames = SERVICES.filter((s) => selectedServices.includes(s.id))
-    .map((s) => s.title)
-    .join(", ");
+  const serviceNames = SERVICES.filter((s) => selectedServices.includes(s.id)).map((s) => s.title);
   const styleName = DESIGN_STYLES.find((st) => st.id === style)?.name ?? "Ingen preferanse";
-
-  const emailBody = `Hei Axel,
-
-Her er en ny henvendelse fra ${COMPANY.domain}:
-
-• Navn: ${name || "Ikke oppgitt"}
-• Bedrift: ${company || "Ikke oppgitt"}
-• E-post: ${email || "Ikke oppgitt"}
-• Telefon: ${phone || "Ikke oppgitt"}
-• Tjenester: ${serviceNames || "Ingen valgt"}
-• Budsjett: ${budget}
-• Ønsket designstil: ${styleName}
-
-Om prosjektet:
-${message || "Ingen beskrivelse oppgitt."}
-
--------------------------------------------
-Sendt fra skjemaet på ${COMPANY.domain}`;
-
-  const mailtoUrl = `mailto:${RECIPIENT}?subject=${encodeURIComponent(
-    `Henvendelse Widevig Digital: ${company || name || "Ny kunde"}`
-  )}&body=${encodeURIComponent(emailBody)}`;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setDelivered(false);
+    setError("");
     try {
       const res = await fetch("/api/quote", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          recipient: RECIPIENT,
           companyName: company,
           contactName: name,
           email,
           phone,
-          selectedServices,
+          selectedServices: serviceNames,
           budgetRange: budget,
-          preferredStyle: style || "ingen",
+          preferredStyle: styleName,
           description: message,
           source,
           companyWebsiteConfirm: honeypot,
         }),
       });
       const data = await res.json().catch(() => null);
-      setDelivered(Boolean(res.ok && data?.delivered));
-    } catch (err) {
-      console.error("Inquiry submit error:", err);
+      if (res.ok && data?.success) {
+        setSubmitted(true);
+      } else {
+        setError(data?.error || `Noe gikk galt. Prøv igjen, eller send en e-post til ${RECIPIENT}.`);
+      }
+    } catch {
+      setError(`Fikk ikke kontakt med serveren. Prøv igjen, eller send en e-post til ${RECIPIENT}.`);
     } finally {
       setIsSubmitting(false);
-      setSubmitted(true);
-      setMailtoClicked(false);
     }
-  };
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(emailBody);
-      setCopied(true);
-      setCopyFailed(false);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      setCopyFailed(true);
-    }
-  };
-
-  const reset = () => {
-    setSubmitted(false);
-    setMailtoClicked(false);
-    setCopyFailed(false);
   };
 
   return (
@@ -165,84 +122,13 @@ Sendt fra skjemaet på ${COMPANY.domain}`;
             >
               <Check className="h-8 w-8" strokeWidth={3} />
             </motion.div>
-            <h3 className="font-display text-2xl font-bold text-white sm:text-3xl">
-              {delivered ? `Takk, ${name || "vi har fått den"}!` : `Nesten ferdig, ${name || "takk"}!`}
-            </h3>
+            <h3 className="font-display text-2xl font-bold text-white sm:text-3xl">Takk, {name || "vi har fått den"}!</h3>
             <p className="mx-auto max-w-md text-sm leading-relaxed text-zinc-400">
-              {delivered ? (
-                <>Henvendelsen er sendt. Du hører fra oss på <strong className="text-white">{email}</strong> innen 24 timer.</>
-              ) : (
-                <>
-                  Henvendelsen er klar. Send den til <strong className="text-white">{RECIPIENT}</strong> med en av
-                  metodene under, så hører du fra oss innen 24 timer.
-                </>
-              )}
+              Henvendelsen er sendt. Du hører fra oss på <strong className="text-white">{email}</strong> innen 24 timer.
             </p>
           </div>
 
-          {!delivered && (
-          <>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => {
-                setMailtoClicked(true);
-                window.location.href = mailtoUrl;
-              }}
-              className="group flex flex-col gap-3 rounded-2xl border border-violet-400/30 bg-violet-500/10 p-5 text-left transition hover:border-violet-400/60 hover:bg-violet-500/15"
-            >
-              <span className="flex items-center gap-2 text-sm font-semibold text-white">
-                <Mail className="h-4 w-4 text-violet-300" /> Åpne i e-postprogram
-              </span>
-              <span className="text-xs leading-relaxed text-zinc-400">
-                Åpner Outlook, Apple Mail eller lignende med teksten ferdig utfylt.
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="group flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-left transition hover:border-white/25 hover:bg-white/[0.07]"
-            >
-              <span className="flex items-center gap-2 text-sm font-semibold text-white">
-                {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4 text-cyan-300" />}
-                {copied ? "Teksten er kopiert" : "Kopier teksten"}
-              </span>
-              <span className="text-xs leading-relaxed text-zinc-400">
-                Lim den inn i Gmail, Outlook på nett eller en annen e-posttjeneste.
-              </span>
-            </button>
-          </div>
-
-          {(mailtoClicked || copyFailed) && (
-            <div className="flex gap-3 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-xs leading-relaxed text-amber-100">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-300" />
-              <p>
-                {copyFailed
-                  ? "Nettleseren tillot ikke kopiering. Marker teksten under og kopier den manuelt."
-                  : "Åpnet ikke e-postprogrammet seg? Da er e-posten ikke sendt. Kopier teksten i stedet og send den selv."}{" "}
-                Adressen er <strong className="select-all">{RECIPIENT}</strong>.
-              </p>
-            </div>
-          )}
-
-          <div className="space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500">Forhåndsvisning</p>
-            <pre className="max-h-40 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-white/10 bg-black/30 p-4 font-mono text-[11px] leading-relaxed text-zinc-300 select-all">
-              {emailBody}
-            </pre>
-          </div>
-          </>
-          )}
-
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={reset}
-              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-zinc-400 transition hover:text-white"
-            >
-              <RotateCcw className="h-3.5 w-3.5" /> Endre svarene
-            </button>
             {onDone && (
               <button
                 type="button"
@@ -423,6 +309,12 @@ Sendt fra skjemaet på ${COMPANY.domain}`;
           </fieldset>
 
           <div className="space-y-3">
+            {error && (
+              <div role="alert" className="flex gap-3 rounded-2xl border border-rose-400/30 bg-rose-400/10 p-4 text-xs leading-relaxed text-rose-100">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-rose-300" />
+                <p>{error}</p>
+              </div>
+            )}
             <button
               type="submit"
               disabled={isSubmitting}

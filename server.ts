@@ -57,7 +57,10 @@ const SOURCE_LABELS: Record<string, string> = {
 /** Sends the enquiry through Resend. Returns false when no API key is configured or sending fails. */
 async function deliverEnquiry(subject: string, text: string, replyTo: string) {
   const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) return false;
+  if (!apiKey) {
+    console.error("RESEND_API_KEY mangler, så henvendelsen ble ikke sendt.");
+    return false;
+  }
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -89,7 +92,7 @@ app.post("/api/quote", async (req, res) => {
     }
     // Honeypot field that people never see; bots fill it in
     if (clean(req.body?.companyWebsiteConfirm)) {
-      return res.json({ success: true, delivered: true });
+      return res.json({ success: true });
     }
 
     const contactName = clean(req.body?.contactName, 120);
@@ -132,8 +135,14 @@ app.post("/api/quote", async (req, res) => {
 
     console.log(`[HENVENDELSE] ${subject}\n${text}`);
     const delivered = await deliverEnquiry(subject, text, email);
+    if (!delivered) {
+      return res.status(502).json({
+        success: false,
+        error: `Kunne ikke sende henvendelsen akkurat nå. Prøv igjen om litt, eller send en e-post til ${CONTACT_EMAIL}.`,
+      });
+    }
 
-    res.json({ success: true, delivered, recipient: CONTACT_EMAIL });
+    res.json({ success: true });
   } catch (error) {
     console.error("Error processing quote submission:", error);
     res.status(500).json({
