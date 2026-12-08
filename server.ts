@@ -3,6 +3,7 @@ import path from "path";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
+import { analyzeSite, renderReport, type CheckRequest } from "./siteCheck";
 
 dotenv.config();
 
@@ -55,7 +56,7 @@ const SOURCE_LABELS: Record<string, string> = {
 };
 
 /** Sends the enquiry through Resend. Returns false when no API key is configured or sending fails. */
-async function deliverEnquiry(subject: string, text: string, replyTo: string) {
+async function deliverEnquiry(subject: string, text: string, replyTo: string, html?: string) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.error("RESEND_API_KEY mangler, så henvendelsen ble ikke sendt.");
@@ -71,6 +72,7 @@ async function deliverEnquiry(subject: string, text: string, replyTo: string) {
         ...(withReplyTo ? { reply_to: [replyTo] } : {}),
         subject,
         text,
+        ...(html ? { html } : {}),
       }),
     });
   try {
@@ -92,6 +94,36 @@ async function deliverEnquiry(subject: string, text: string, replyTo: string) {
   } catch (error) {
     console.error("Resend request failed:", error);
     return false;
+  }
+}
+
+// At most a few analyses at once, so a burst of sign-ups can't exhaust the server
+let checksRunning = 0;
+const MAX_PARALLEL_CHECKS = 3;
+
+/** Analyses the site and e-mails a ready-to-edit report to CONTACT_EMAIL (never to the visitor) */
+async function runSiteCheck(request: CheckRequest) {
+  if (checksRunning >= MAX_PARALLEL_CHECKS) {
+    console.warn("For mange nettside-sjekker samtidig, hopper over:", request.website);
+    return;
+  }
+  checksRunning++;
+  try {
+    const report = await analyzeSite(request.website);
+    if (report.errors.length) console.warn("Nettside-sjekk delvis feilet:", report.errors);
+    const { html, text } = renderReport(report, request);
+    const host = new URL(report.finalUrl).hostname;
+    const sent = await deliverEnquiry(`Rapport klar: ${host} (gratis nettside-sjekk)`, text, request.email, html);
+    if (!sent) console.error("Klarte ikke å sende rapporten for", host);
+  } catch (error) {
+    console.error("Nettside-sjekk feilet:", error);
+    await deliverEnquiry(
+      `Nettside-sjekk feilet: ${request.website}`,
+      `Den automatiske sjekken av ${request.website} feilet, så denne må gjøres manuelt.\n\nFeil: ${(error as Error)?.message || error}\n\nKunde: ${request.name} <${request.email}>`,
+      request.email
+    );
+  } finally {
+    checksRunning--;
   }
 }
 
@@ -154,6 +186,11 @@ app.post("/api/quote", async (req, res) => {
     }
 
     res.json({ success: true });
+
+    // The visitor already has their answer; the analysis takes a minute and is mailed to us afterwards
+    if (source === "nettside-sjekk" && website) {
+      runSiteCheck({ name: contactName, company: companyName, email, website, message: description });
+    }
   } catch (error) {
     console.error("Error processing quote submission:", error);
     res.status(500).json({
