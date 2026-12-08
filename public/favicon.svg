@@ -1,21 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Widevig Digital AS</title>
   <defs>
-    <linearGradient id="widevig-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#4f46e5" />
-      <stop offset="50%" stop-color="#6366f1" />
-      <stop offset="100%" stop-color="#8b5cf6" />
+    <linearGradient id="g" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#fff0b0"/>
+      <stop offset="0.22" stop-color="#d49a35"/>
+      <stop offset="0.48" stop-color="#ffdc83"/>
+      <stop offset="0.72" stop-color="#a96516"/>
+      <stop offset="1" stop-color="#f4c65f"/>
     </linearGradient>
-    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
-      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#4338ca" flood-opacity="0.35" />
-    </filter>
   </defs>
-  
-  <!-- Rounded Background Tile -->
-  <rect width="512" height="512" rx="128" fill="url(#widevig-grad)" />
-  
-  <!-- Subtle Inner Border Glow -->
-  <rect x="8" y="8" width="496" height="496" rx="120" fill="none" stroke="rgba(255, 255, 255, 0.2)" stroke-width="8" />
-
-  <!-- Modern Sharp Geometric 'W' Mark -->
-  <path d="M72 136h68l60 188 56-188h56l56 188 60-188h68l-88 240h-68l-56-172-56 172h-68L72 136z" fill="#ffffff" filter="url(#shadow)" />
+  <rect width="512" height="512" rx="112" fill="#0c0c14"/>
+  <g fill="url(#g)" transform="translate(1.61 155.29) scale(0.8682)">
+    <path d="M35 16H151Q139 16 148.24 28L225 127.69L248 97.82L276 134.18L213 216L79.02 42Q59 16 35 16ZM187 16H291L377 127.69L452.99 29Q463 16 449 16H543Q519 16 505.14 34L365 216L231.02 42Q211 16 187 16Z"/>
+    <rect x="526" y="127" width="25" height="25"/>
+    <rect x="494" y="159" width="25" height="25"/>
+    <rect x="526" y="191" width="25" height="25"/>
+  </g>
 </svg>
