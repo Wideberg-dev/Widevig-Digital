@@ -61,20 +61,31 @@ async function deliverEnquiry(subject: string, text: string, replyTo: string) {
     console.error("RESEND_API_KEY mangler, så henvendelsen ble ikke sendt.");
     return false;
   }
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
+  const send = (withReplyTo: boolean) =>
+    fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from: MAIL_FROM,
         to: [CONTACT_EMAIL],
-        reply_to: replyTo || undefined,
+        ...(withReplyTo ? { reply_to: [replyTo] } : {}),
         subject,
         text,
       }),
     });
+  try {
+    // Resend is stricter than the form about addresses (e.g. æ, ø, å). The visitor's address is
+    // also in the e-mail text, so if Resend refuses it as reply_to, send without it.
+    const useReplyTo = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(replyTo);
+    let res = await send(useReplyTo);
+    let body = res.ok ? "" : await res.text();
+    if (!res.ok && useReplyTo && res.status === 422 && body.includes("reply_to")) {
+      console.warn("Resend godtok ikke reply_to, sender uten:", body);
+      res = await send(false);
+      body = res.ok ? "" : await res.text();
+    }
     if (!res.ok) {
-      console.error("Resend error:", res.status, await res.text());
+      console.error("Resend error:", res.status, body);
       return false;
     }
     return true;
