@@ -13,6 +13,7 @@
     <!-- Meta description & theme -->
     <meta name="description" content="Widevig Digital AS i Lakselv lager nettsider, utvikler løsninger og gir IT-råd til bedrifter i Finnmark og resten av Norge. Bestill en gratis nettside-sjekk." />
     <meta name="theme-color" content="#07070c" />
+    <link rel="alternate" type="text/markdown" title="Widevig Digital for AI-assistenter" href="/llms.txt" />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -49,7 +50,24 @@
     </script>
   </head>
   <body class="bg-[#07070c]">
-    <div id="root"></div>
+    <div id="root">
+      <!-- Plain HTML for search engines and AI crawlers that do not run JavaScript. React replaces it on load. -->
+      <main style="max-width:44rem;margin:0 auto;padding:3rem 1.25rem;color:#e4e4e7;font-family:system-ui,sans-serif;line-height:1.6">
+        <h1>Widevig Digital AS: nettsider og IT for bedrifter, fra Lakselv</h1>
+        <p>Widevig Digital AS i Lakselv (Porsanger, Finnmark) lager nettsider, utvikler skreddersydde løsninger og gir råd om IT-sikkerhet, sky og AI til bedrifter i hele Norge. Alt til fastpris, og alt samarbeid skjer digitalt.</p>
+        <h2>Tjenester</h2>
+        <ul>
+          <li>Nettsider og webdesign, fra 4 500 kr</li>
+          <li>IKT-oppsett og digital arkitektur, fra 6 500 kr</li>
+          <li>AI-integrasjon og automatisering, fra 5 500 kr</li>
+          <li>IT-sikkerhet, fra 4 000 kr</li>
+          <li>Skytjenester og skymigrering, fra 5 000 kr</li>
+          <li>Digital prosjektledelse og IKT-rådgivning, fra 3 500 kr</li>
+        </ul>
+        <p><a href="/sjekk" style="color:#c4b5fd">Bestill en gratis nettside-sjekk</a> · <a href="/om-oss" style="color:#c4b5fd">Om oss</a> · <a href="/kontakt" style="color:#c4b5fd">Kontakt</a></p>
+        <p>Widevig Digital AS · Org.nr. 938 744 467 · Lakselv, Norge · axel@widevig.com</p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

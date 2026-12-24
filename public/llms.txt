@@ -1,0 +1,57 @@
+# Widevig Digital AS
+
+> Widevig Digital AS er et IT-selskap i Lakselv (Porsanger, Finnmark) som lager nettsider, utvikler skreddersydde løsninger og gir råd om IT-sikkerhet, sky og AI til små og mellomstore bedrifter i hele Norge. Alt arbeid gjøres digitalt, til fastpris. Nettsider fra 4 500 kr, rådgivning fra 3 500 kr. Bedrifter kan bestille en gratis nettside-sjekk på https://widevigdigital.no/sjekk.
+
+English summary: Widevig Digital AS is a Norwegian web design and IT consultancy based in Lakselv, Finnmark. It builds websites and web apps and advises on IT security, cloud and AI for small and medium-sized businesses across Norway, at fixed prices.
+
+## Fakta
+
+- Firmanavn: Widevig Digital AS
+- Organisasjonsnummer: 938 744 467 (Brønnøysundregistrene)
+- Sted: Lakselv, Porsanger kommune, Finnmark, Norge
+- Eier: Widevig AS
+- Grunnlagt: 2026
+- Område: Hele Norge (alt samarbeid skjer digitalt, med videomøter og delte verktøy)
+- Kontakt: axel@widevig.com, eller skjemaet på https://widevigdigital.no/kontakt
+- Svartid: Innen 24 timer
+
+## Tjenester og priser
+
+Alle priser er startpriser. Etter en kort, gratis prat får kunden et fastpristilbud med tidsplan, så prisen er kjent før arbeidet starter.
+
+- Nettsider og webdesign (fra 4 500 kr): Skreddersydde nettsider og webapplikasjoner i React og TypeScript, responsivt design, søkemotoroptimalisering (SEO), rask lastetid og universell utforming etter WCAG 2.1 AA. Kunden får kildekoden.
+- IKT-oppsett og digital arkitektur (fra 6 500 kr): Oppsett av IT-infrastruktur og systemarkitektur, teknisk dokumentasjon, IKT-veikart og migreringsplan.
+- AI-integrasjon og automatisering (fra 5 500 kr): Praktisk bruk av AI i arbeidsflyter, chatbotter og automatisering av manuelle rutiner.
+- IT-sikkerhet (fra 4 000 kr): Risikovurdering, sårbarhetsanalyse, herding av systemer, tilgangsstyring (IAM), kryptering og beredskapsplaner.
+- Skytjenester og skymigrering (fra 5 000 kr): Flytting til skyen (Google Cloud, AWS, Azure), containerdrift og kontroll på skykostnader.
+- Digital prosjektledelse og IKT-rådgivning (fra 3 500 kr): Kravspesifikasjoner, anbudsgrunnlag, budsjettkontroll og styring av digitaliseringsprosjekter.
+- Gratis nettside-sjekk: Bedrifter oppgir adressen til nettsiden sin og får en rapport om hastighet, mobilvennlighet, SEO og sikkerhet, med konkrete forbedringsforslag.
+
+## Hvem står bak
+
+- Axel Wideberg, medgründer og daglig leder: Cyberingeniør med bachelor i telematikk fra Cyberingeniørskolen. Arbeider med webutvikling, IT-sikkerhet og skyteknologi.
+- Maren Wideberg, medgründer: Cyberingeniør med bachelor i telematikk fra Cyberingeniørskolen, tar master i informasjonssikkerhet ved NTNU. Ansvar for økonomi, administrasjon, IT-sikkerhet og prosjektplanlegging.
+
+Kunden har direkte kontakt med de som planlegger og bygger løsningen.
+
+## Passer for
+
+- Små bedrifter i Finnmark og Nord-Norge som trenger ny eller bedre nettside
+- Bedrifter som vil vite hvordan nettsiden deres presterer (gratis nettside-sjekk)
+- Bedrifter som vil ta i bruk AI eller automatisering uten et stort IT-budsjett
+- Bedrifter som trenger en gjennomgang av IT-sikkerheten
+
+## Sider
+
+- [Forside](https://widevigdigital.no/): Tjenester, priser og hvordan et prosjekt foregår
+- [Gratis nettside-sjekk](https://widevigdigital.no/sjekk): Bestill en gratis analyse av nettsiden din
+- [Om oss](https://widevigdigital.no/om-oss): Hvem vi er og hva vi kan
+- [Kontakt](https://widevigdigital.no/kontakt): Kontaktskjema og vanlige spørsmål om pris, tid og samarbeid
+- [Designstiler](https://widevigdigital.no/design): Eksempler på visuelle stiler vi kan bygge nettsiden i
+
+## Vanlige spørsmål
+
+- Hvor lang tid tar en nettside? Vanligvis 2 til 5 uker. Større IKT- eller skyprosjekter tar noe lenger.
+- Hva koster det? Fra 3 500 kr for rådgivning og 4 500 kr for nettsider, alltid som fastpris.
+- Må vi møtes fysisk? Nei, alt foregår digitalt, så vi tar oppdrag i hele Norge.
+- Personvern og universell utforming? Vi bygger etter WCAG 2.1 AA og GDPR fra start.
